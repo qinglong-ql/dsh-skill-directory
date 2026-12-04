@@ -54,6 +54,23 @@ window.__ModuleLoader__.load({
       cursor: "pointer",
     };
 
+    function BookIcon() {
+      return h("svg", {
+        viewBox: "0 0 24 24",
+        width: 18,
+        height: 18,
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: 1.6,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        "aria-hidden": true,
+        style: { display: "block" },
+      },
+        h("path", { d: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z" }),
+        h("path", { d: "M4 18.5A2.5 2.5 0 0 1 6.5 16H20" }),
+      );
+    }
     function SettingsPage() {
       const [state, setState] = React.useState(null);
       const [disabled, setDisabled] = React.useState(null);
@@ -218,6 +235,12 @@ window.__ModuleLoader__.load({
     return {
       inject: ["slots"],
       apply(ctx) {
+        ctx.slots.inject("settings.section.icon", () =>
+          ctx.slots.register(
+            { name: "settings.section.icon", id: "skill-directory" },
+            BookIcon,
+          ),
+        );
         ctx.slots.inject("settings.section", () =>
           ctx.slots.register(
             {

@@ -210,7 +210,7 @@ export function apply(ctx, config = {}) {
       tokens: state.tokens,
       disabledCategories: [...disabled],
       builtAt: state.builtAt,
-      version: "2.2.1",
+      version: "2.3.0",
     };
   }
 
@@ -268,7 +268,17 @@ export function apply(ctx, config = {}) {
 
   // Remove the host's full catalog message after it is injected. This keeps
   // the compact directory the only skill list the model receives.
-  ctx.on("agent/pre-step", async (_payload, next) => {
+  let lastRefresh = 0;
+  ctx.on("agent/pre-step", async (payload, next) => {
+    if (Date.now() - lastRefresh > 5000) {
+      lastRefresh = Date.now();
+      try {
+        const cwd = await ctx.workingDirectory.ensure(payload.agent, payload.signal);
+        await refresh(payload.agent, cwd, payload.signal);
+      } catch {
+        // keep the last good directory
+      }
+    }
     const decision = await next();
     if (decision?.kind === "reject") return decision;
     const messages = decision.messages.filter((message) => {

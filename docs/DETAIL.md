@@ -10,6 +10,10 @@ Categorized skill loading for DeepSeek Harness.
 - `skill_load_category` returns the full `SKILL.md` contents of **every** skill in that category.
 - The host's full `<available_skills>` catalog message is filtered out, and the built-in `skill` tool is blocked by a guard.
 
+## Auto-detection
+
+The directory rescans the skill registry at most once every 5 seconds before a model step. A skill copied into `~/.dsh/skills`, or registered by another plugin, appears in the next directory without a manual refresh.
+
 ## Settings
 
 Settings → 技能目录 (`settings.section`, id `skill-directory`, order 25):
@@ -18,6 +22,7 @@ Settings → 技能目录 (`settings.section`, id `skill-directory`, order 25):
 - Approximate directory token size
 - Per-category enable/disable, saved to `~/.dsh/skill-directory.json`
 - Changes apply to the next model request
+- The settings navigation icon is a monochrome book drawn with `currentColor`
 
 The settings page talks to the Host through the local route `/api/skill-directory` (GET `/state`, POST `/config`).
 
