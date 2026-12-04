@@ -12,6 +12,7 @@ window.__ModuleLoader__.load({
       "Games & 3D": "游戏与 3D",
       "Content & Writing": "内容与写作",
       "Memory & Knowledge": "记忆与知识",
+      "Desktop Pet": "桌面宠物",
       Engineering: "开发与工程",
       "Office & Docs": "办公与文档",
       Other: "其他",
@@ -157,6 +158,7 @@ window.__ModuleLoader__.load({
             h("span", { style: { ...row, gap: 8 } },
               h("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12, width: 12 } }, open ? "▾" : "▸"),
               h("strong", { style: { fontWeight: 500 } }, labelOf(category.name)),
+              category.name === "Desktop Pet" ? h("span", { style: { fontSize: 10, padding: "1px 6px", borderRadius: 999, border: "1px solid var(--dsw-alias-border-l2)", color: "var(--dsw-alias-label-tertiary)" } }, "特殊") : null,
               h("span", { style: muted }, "(" + category.count + ")")),
             h("input", {
               type: "checkbox",

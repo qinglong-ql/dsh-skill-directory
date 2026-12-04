@@ -38,6 +38,7 @@ const CATEGORY_ORDER = [
   "Design & Visual",
   "Trading & Finance",
   "Games & 3D",
+  "Desktop Pet",
   "Content & Writing",
   "Memory & Knowledge",
   "Engineering",
@@ -56,11 +57,18 @@ const BUILTIN_ENGINEERING = new Set([
   "ponytail-audit", "ponytail-debt", "ponytail-gain", "ponytail-help",
   "ponytail-review", "red-green-tdd", "report-ds-bot-issue", "skill-designer",
   "doubao-product-manager", "html",
+  "doubao-coding-analyze-codebase", "doubao-coding-design-solution",
+  "doubao-coding-develop-frontend-features", "doubao-coding-diagnose-and-fix-bugs",
+  "doubao-coding-review-code", "browser-operator", "computer-operator",
+  "github-remote", "doubao-cron-scheduler", "doubao-enterprise-search",
+  "doubao-pc-optimizer", "record-operations-to-skill", "skill-creator-for-work",
 ]);
 const CONTENT = new Set([
   "novel-outline", "novel-script", "novel-staging", "novel-storyboard",
   "unslop", "last30days", "seedance-20", "deepen-request",
   "carousel-scripter", "competitive-analysis", "doubao-explainer-video",
+  "doubao-book-writer", "doubao-creative-video", "doubao-interpretation",
+  "doubao-record", "jianying-create", "jimeng-drama", "seedance-25",
 ]);
 const MEMORY = new Set(["obsidian-memory", "llm-wiki", "book-to-skill", "expert-library"]);
 
@@ -70,10 +78,16 @@ const DESIGN = new Set([
   "novel-characters", "openui-generate",
   "create-seedream-product-posters", "designkit-social-media-marketing",
   "doubao-creative-design", "doubao-ui-design", "doubao-visual-creative",
-  "doubao-visualization",
+  "doubao-visualization", "doubao-poster-design", "byted-mediakit-image",
+  "byted-mediakit-shared", "byted-mediakit-video", "dreamina-canvas-cli",
 ]);
 
 function categoryOf(name) {
+  if (name === "doubao-desktop-pet-builder") return "Desktop Pet";
+  if (name.startsWith("lark-") || ["pdf", "ppt", "sheet", "word"].includes(name)) {
+    return "Office & Docs";
+  }
+  if (["doubao-map-moa", "gift-card-redemption"].includes(name)) return "Other";
   if (name.startsWith("trading-")) return "Trading & Finance";
   if (name.startsWith("threejs-") || GAME.has(name)) return "Games & 3D";
   if (name.startsWith("stitch-") || DESIGN.has(name) || BUILTIN_DESIGN.has(name)) {
@@ -98,14 +112,43 @@ function humanize(name) {
   return name.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+function cleanText(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+function truncateText(value, max) {
+  const text = cleanText(value);
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const stop = Math.max(cut.lastIndexOf("。"), cut.lastIndexOf("."), cut.lastIndexOf("；"), cut.lastIndexOf(";"));
+  return (stop > max * 0.5 ? cut.slice(0, stop) : cut).replace(/[,.;:，；。]$/, "") + "…";
+}
+function hasCJK(value) {
+  return /[\u4e00-\u9fff]/.test(value);
+}
+const CATEGORY_HINT = {
+  "Design & Visual": "用于界面、视觉、海报与素材的设计和生成。",
+  "Trading & Finance": "用于交易研究、筛选、仓位与风险决策。",
+  "Games & 3D": "用于游戏开发、美术、音频与发布。",
+  "Desktop Pet": "用于桌面宠物的创建、生成与修复。",
+  "Content & Writing": "用于内容策划、写作、视频与表达。",
+  "Memory & Knowledge": "用于知识整理、检索与长期记忆。",
+  Engineering: "用于代码、插件、自动化与工程交付。",
+  "Office & Docs": "用于文档、表格、演示与办公协作。",
+  Other: "通用辅助技能。",
+};
+
 function shortOf(skill) {
-  const manual = SHORT[skill.name];
-  if (manual) return manual;
-  const desc = String(skill.description ?? "").replace(/\s+/g, " ").trim();
-  if (desc) {
-    return desc.split(" ").slice(0, 14).join(" ").replace(/[,.;:]$/, "");
-  }
-  return humanize(skill.name);
+  const desc = cleanText(skill.description);
+  if (desc) return truncateText(desc, 160);
+  return SHORT[skill.name] || humanize(skill.name);
+}
+
+function shortZhOf(skill) {
+  const desc = cleanText(skill.description);
+  if (hasCJK(desc)) return truncateText(desc, 90);
+  const base = SHORT_ZH[skill.name] || truncateText(desc, 80) || humanize(skill.name);
+  const hint = CATEGORY_HINT[categoryOf(skill.name)] || CATEGORY_HINT.Other;
+  return truncateText(base + "。" + hint, 110);
 }
 
 function renderDirectory(categories, disabled) {
@@ -160,14 +203,14 @@ export function apply(ctx, config = {}) {
         name: c.name,
         count: c.skills.length,
         enabled: !disabled.has(c.name),
-        skills: c.skills.map((s) => ({ name: s.name, short: s.short, shortZh: SHORT_ZH[s.name] || s.short })),
+        skills: c.skills.map((s) => ({ name: s.name, short: s.short, shortZh: s.zh })),
       })),
       total: state.total,
       chars: state.chars,
       tokens: state.tokens,
       disabledCategories: [...disabled],
       builtAt: state.builtAt,
-      version: "1.2.0",
+      version: "2.2.1",
     };
   }
 
@@ -178,7 +221,11 @@ export function apply(ctx, config = {}) {
       for (const skill of list) {
         const cat = categoryOf(skill.name);
         if (!groups.has(cat)) groups.set(cat, []);
-        groups.get(cat).push({ name: skill.name, short: shortOf(skill) });
+        groups.get(cat).push({
+          name: skill.name,
+          short: shortOf(skill),
+          zh: shortZhOf(skill),
+        });
       }
       const all = [];
       for (const cat of CATEGORY_ORDER) {
@@ -225,8 +272,8 @@ export function apply(ctx, config = {}) {
     const decision = await next();
     if (decision?.kind === "reject") return decision;
     const messages = decision.messages.filter((message) => {
-      if (message.role !== "user") return true;
-      return !message.content.some(
+      const blocks = Array.isArray(message.content) ? message.content : [];
+      return !blocks.some(
         (block) => block.type === "text" && block.text.includes("<available_skills>"),
       );
     });
