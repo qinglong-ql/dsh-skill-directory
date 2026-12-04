@@ -1,4 +1,4 @@
 - insert:
-    - id: capability-kit
-      name: '@local/dsh-capability-kit'
+    - id: skill-directory
+      name: 'dsh-skill-directory'
       config: {}

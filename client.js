@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: "@local/dsh-capability-kit",
+  id: "dsh-skill-directory",
   factory(require) {
     const React = require("react");
     const h = React.createElement;
@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
 
       async function refresh() {
         try {
-          const response = await fetch("/api/capability-kit/state", {
+          const response = await fetch("/api/skill-directory/state", {
             method: "GET",
             credentials: "same-origin",
             cache: "no-store",
@@ -87,7 +87,7 @@ window.__ModuleLoader__.load({
         setError("");
         setNotice("");
         try {
-          const response = await fetch("/api/capability-kit/config", {
+          const response = await fetch("/api/skill-directory/config", {
             method: "POST",
             credentials: "same-origin",
             cache: "no-store",
@@ -125,7 +125,7 @@ window.__ModuleLoader__.load({
 
       if (!state) {
         return h("div", { style: page },
-          h("h2", { style: { margin: 0 } }, "能力三卷"),
+          h("h2", { style: { margin: 0 } }, "技能目录"),
           error
             ? h("p", { role: "alert", style: muted }, error)
             : h("p", { role: "status", style: muted }, "正在读取插件状态…"));
@@ -188,7 +188,7 @@ window.__ModuleLoader__.load({
 
       return h("div", { style: page },
         h("div", null,
-          h("h2", { style: { margin: "0 0 6px" } }, "能力三卷"),
+          h("h2", { style: { margin: "0 0 6px" } }, "技能目录"),
           h("p", { style: muted }, "模型先读一份英文短目录，再按任务内容选择分类；选中分类时加载该分类下全部技能的完整说明。DSH 自带的全量技能目录不会进入会话。")),
         error ? h("p", { role: "alert", style: muted }, error) : null,
         notice ? h("p", { role: "status", style: muted }, notice) : null,
@@ -219,9 +219,9 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             {
               name: "settings.section",
-              id: "capability-kit",
+              id: "skill-directory",
               order: 25,
-              label: () => "能力三卷",
+              label: () => "技能目录",
             },
             SettingsPage,
           ),

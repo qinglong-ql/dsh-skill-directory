@@ -1,6 +1,6 @@
 {
-  "name": "@local/dsh-capability-kit",
-  "version": "1.2.0",
+  "name": "dsh-skill-directory",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Categorized skill directory: load only the category a task needs.",

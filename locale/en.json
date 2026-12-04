@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Capability kit",
+    "title": "Skill Directory",
     "description": "Categorized skill loading: read a short directory, pick the category that matches the task, then load every skill in that category. Includes a settings page with category switches.",
     "detail": "docs/DETAIL.md"
   }

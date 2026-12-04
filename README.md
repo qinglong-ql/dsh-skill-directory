@@ -1,4 +1,4 @@
-# 能力三卷 · DSH 技能分类加载插件
+# 技能目录 · DSH 技能分类加载插件
 
 给 DeepSeek Harness（DSH）的技能系统加一层「目录」：
 
@@ -30,7 +30,7 @@ DSH 默认会在每次模型请求前注入全部技能的目录。技能装得�
 1. 克隆本仓库到本地：
 
    ```bash
-   git clone https://github.com/qinglong-ql/dsh-capability-kit.git
+   git clone https://github.com/qinglong-ql/dsh-skill-directory.git
    ```
 
 2. 在 DSH 里安装这个目录（二选一）：
@@ -44,13 +44,13 @@ DSH 默认会在每次模型请求前注入全部技能的目录。技能装得�
 
 正常发消息即可。模型会自己判断分类；你不需要手动指定。
 
-也可以在设置页 **设置 → 能力三卷**：
+也可以在设置页 **设置 → 技能目录**：
 
 - 查看启用分类、技能总数、目录约多少 tokens；\n- 点击分类名展开该分类下的技能清单（分类与说明用中文展示，给模型看的目录仍是英文）；
 - 关闭不需要的分类（例如不用的 Trading & Finance）；
 - 保存后下一次模型请求生效。
 
-设置保存在 `~/.dsh/capability-kit.json`（Windows：`C:\Users\<你>\.dsh\capability-kit.json`）。
+设置保存在 `~/.dsh/skill-directory.json`（Windows：`C:\Users\<你>\.dsh\skill-directory.json`）。
 
 ## 工具
 

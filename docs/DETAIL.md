@@ -1,4 +1,4 @@
-# Capability kit
+# Skill Directory
 
 Categorized skill loading for DeepSeek Harness.
 
@@ -12,21 +12,21 @@ Categorized skill loading for DeepSeek Harness.
 
 ## Settings
 
-Settings → 能力三卷 (`settings.section`, id `capability-kit`, order 25):
+Settings → 技能目录 (`settings.section`, id `skill-directory`, order 25):
 
 - Enabled categories and skill counts
 - Approximate directory token size
-- Per-category enable/disable, saved to `~/.dsh/capability-kit.json`
+- Per-category enable/disable, saved to `~/.dsh/skill-directory.json`
 - Changes apply to the next model request
 
-The settings page talks to the Host through the local route `/api/capability-kit` (GET `/state`, POST `/config`).
+The settings page talks to the Host through the local route `/api/skill-directory` (GET `/state`, POST `/config`).
 
 ## Install
 
 Requires DSH `0.2.2-rc.5` or a compatible release with the skill service and tool-skill.
 
 ```bash
-git clone https://github.com/qinglong-ql/dsh-capability-kit.git
+git clone https://github.com/qinglong-ql/dsh-skill-directory.git
 ```
 
 Install the repository directory with `plugin_manager` (`action: install_bundle`, absolute path) or Settings → Plugins → install from folder. Restart DSH, then start a new session.

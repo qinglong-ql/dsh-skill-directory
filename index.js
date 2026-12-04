@@ -1,5 +1,5 @@
 /**
- * Capability kit: categorized skill directory for DeepSeek Harness.
+ * Skill Directory: categorized skill directory for DeepSeek Harness.
  *
  * The model sees a compact directory (category -> skill name + one-line purpose)
  * in the system prompt. It picks the category that matches the task, then calls
@@ -16,7 +16,7 @@ const SHORT = JSON.parse(
 );
 const SETTINGS_FILE = path.join(
   process.env.DSH_HOME || path.join(os.homedir(), ".dsh"),
-  "capability-kit.json",
+  "skill-directory.json",
 );
 function readSettings() {
   try {
@@ -30,7 +30,7 @@ function writeSettings(value) {
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(value, null, 2), "utf8");
 }
 
-const ROUTE = "/api/capability-kit";
+const ROUTE = "/api/skill-directory";
 const CATEGORY_ORDER = [
   "Design & Visual",
   "Doubao migration",
@@ -109,7 +109,7 @@ function renderDirectory(categories, disabled) {
   const enabled = categories.filter((c) => !disabled.has(c.name));
   const total = enabled.reduce((n, c) => n + c.skills.length, 0);
   const lines = [
-    "## Skill Directory (capability kit)",
+    "## Skill Directory",
     "",
     `This directory lists ${total} available skills in ${enabled.length} categories. It is the only skill list: the host's own full skill catalog is removed.`,
     "",
@@ -192,7 +192,7 @@ export function apply(ctx, config = {}) {
       state.tokens = Math.ceil(state.chars / 3.4);
       state.builtAt = Date.now();
     } catch (error) {
-      ctx.logger?.warn?.("capability-kit refresh failed: " + String(error));
+      ctx.logger?.warn?.("skill-directory refresh failed: " + String(error));
     }
   }
 
@@ -200,7 +200,7 @@ export function apply(ctx, config = {}) {
 
   ctx.effect(() =>
     ctx.systemPrompt.section({
-      name: "capability-kit-directory",
+      name: "skill-directory-rules",
       order: 120,
       text: () => state.text,
     }),
