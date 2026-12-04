@@ -2,11 +2,11 @@
 
 给 DeepSeek Harness（DSH）的技能系统加一层「目录」：
 
-- 模型先读一份**英文短目录**：9 个分类、每个技能一行「名称 — 一句话」。
-- 模型按任务内容**动态选择分类**：设计任务选 Design & Visual，金融任务选 Trading & Finance，开发任务选 Engineering。
-- 选中分类后，`skill_load_category` 一次返回该分类下**全部技能**的完整 `SKILL.md`。
+- 模型先读一份**英文短目录**：8 个分类、每个技能一行「名称 — 一句话」。
+- 模型按任务内容**动态选择一个或多个分类**：设计任务选 Design & Visual，金融任务选 Trading & Finance，开发任务选 Engineering，设计+开发可同时加载两类。
+- 选中分类后，`skill_load_category({ categories: [...] })` 一次返回这些分类下**全部技能**的完整 `SKILL.md`。
 - DSH 自带的全量技能目录不会进入会话；其他分类不会被上传。
-- 设置页可以开关分类、查看技能数与目录 token 估算。
+- 设置页可以开关分类、查看技能数与目录 token 估算；说明按面板语言显示中文。
 
 ## 解决什么问题
 

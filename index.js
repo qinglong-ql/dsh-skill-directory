@@ -14,6 +14,9 @@ import path from "node:path";
 const SHORT = JSON.parse(
   fs.readFileSync(new URL("./short.json", import.meta.url), "utf8"),
 );
+const SHORT_ZH = JSON.parse(
+  fs.readFileSync(new URL("./short-zh.json", import.meta.url), "utf8"),
+);
 const SETTINGS_FILE = path.join(
   process.env.DSH_HOME || path.join(os.homedir(), ".dsh"),
   "skill-directory.json",
@@ -33,7 +36,6 @@ function writeSettings(value) {
 const ROUTE = "/api/skill-directory";
 const CATEGORY_ORDER = [
   "Design & Visual",
-  "Doubao migration",
   "Trading & Finance",
   "Games & 3D",
   "Content & Writing",
@@ -53,26 +55,27 @@ const BUILTIN_ENGINEERING = new Set([
   "delivery-review", "grill-requirements", "official-plugins", "ponytail",
   "ponytail-audit", "ponytail-debt", "ponytail-gain", "ponytail-help",
   "ponytail-review", "red-green-tdd", "report-ds-bot-issue", "skill-designer",
+  "doubao-product-manager", "html",
 ]);
 const CONTENT = new Set([
   "novel-outline", "novel-script", "novel-staging", "novel-storyboard",
   "unslop", "last30days", "seedance-20", "deepen-request",
+  "carousel-scripter", "competitive-analysis", "doubao-explainer-video",
 ]);
 const MEMORY = new Set(["obsidian-memory", "llm-wiki", "book-to-skill", "expert-library"]);
-const DOUBAO = new Set([
-  "html", "carousel-scripter", "competitive-analysis",
-  "create-seedream-product-posters", "designkit-social-media-marketing",
-]);
+
 const GAME = new Set(["game-dev", "ccgs-game-studio"]);
 const DESIGN = new Set([
   "character-refs", "kubai-icons", "modern-web-guidance", "novel-art",
   "novel-characters", "openui-generate",
+  "create-seedream-product-posters", "designkit-social-media-marketing",
+  "doubao-creative-design", "doubao-ui-design", "doubao-visual-creative",
+  "doubao-visualization",
 ]);
 
 function categoryOf(name) {
   if (name.startsWith("trading-")) return "Trading & Finance";
   if (name.startsWith("threejs-") || GAME.has(name)) return "Games & 3D";
-  if (name.startsWith("doubao-") || DOUBAO.has(name)) return "Doubao migration";
   if (name.startsWith("stitch-") || DESIGN.has(name) || BUILTIN_DESIGN.has(name)) {
     return "Design & Visual";
   }
@@ -114,11 +117,11 @@ function renderDirectory(categories, disabled) {
     `This directory lists ${total} available skills in ${enabled.length} categories. It is the only skill list: the host's own full skill catalog is removed.`,
     "",
     "Rules:",
-    "1. Read the user's message first, then choose the single category that best matches the task.",
-    "2. The choice is dynamic: a design task loads Design & Visual, a finance task loads Trading & Finance, and so on. Never default to one category.",
-    "3. Call `skill_load_category` with the exact category name. It returns the full instructions of every skill in that category.",
+    "1. Read the user's message first, then choose one or more categories that best match the task.",
+    "2. The choice is dynamic: a design task loads Design & Visual, a finance task loads Trading & Finance, a mixed design+engineering task loads both. Never default to one category.",
+    "3. Call `skill_load_category` with `categories: [...]` (one or more exact category names). It returns the full instructions of every skill in those categories.",
     "4. Read those instructions before acting. Do not load categories unrelated to the task.",
-    "5. If the task is unclear, call `skill_catalog` to inspect categories, then load exactly one.",
+    "5. If the task is unclear, call `skill_catalog` to inspect categories first.",
     "",
   ];
   for (const c of enabled) {
@@ -157,7 +160,7 @@ export function apply(ctx, config = {}) {
         name: c.name,
         count: c.skills.length,
         enabled: !disabled.has(c.name),
-        skills: c.skills.map((s) => ({ name: s.name, short: s.short })),
+        skills: c.skills.map((s) => ({ name: s.name, short: s.short, shortZh: SHORT_ZH[s.name] || s.short })),
       })),
       total: state.total,
       chars: state.chars,
@@ -262,17 +265,18 @@ export function apply(ctx, config = {}) {
     ctx.tools.register({
       name: "skill_load_category",
       description:
-        "Load the full instructions of every skill in one category. Choose the category that matches the current task from the skill directory, then follow the loaded instructions.",
+        "Load the full instructions of every skill in one or more categories. Choose the categories that match the current task from the skill directory, pass them together in one call, then follow the loaded instructions.",
       parameters: {
         type: "object",
         additionalProperties: false,
         properties: {
-          category: {
-            type: "string",
-            description: "Exact category name from the skill directory.",
+          categories: {
+            type: "array",
+            items: { type: "string" },
+            description: "One or more exact category names from the skill directory.",
           },
         },
-        required: ["category"],
+        required: ["categories"],
       },
       output: {
         schema: {
@@ -280,27 +284,39 @@ export function apply(ctx, config = {}) {
           additionalProperties: false,
           properties: {
             text: { type: "string" },
-            category: { type: "string" },
+            categories: { type: "array", items: { type: "string" } },
             loaded: { type: "number" },
           },
-          required: ["text", "category", "loaded"],
+          required: ["text", "categories", "loaded"],
         },
         render: (_args, value) => [{ type: "text", text: value.text }],
       },
       async execute(args, exec) {
-        if (disabled.has(args.category)) {
-          throw new Error(`Category "${args.category}" is disabled in settings.`);
+        const requested = Array.isArray(args.categories)
+          ? args.categories
+          : args.category
+            ? [args.category]
+            : [];
+        const categories = [...new Set(requested.filter((name) => typeof name === "string" && name))];
+        if (categories.length === 0) throw new Error("Pass at least one category name.");
+        for (const name of categories) {
+          if (disabled.has(name)) {
+            throw new Error(`Category "${name}" is disabled in settings.`);
+          }
         }
         const cwd = await ctx.workingDirectory.ensure(exec.agent, exec.signal);
         const lookup = { cwd, scope: exec.agent, signal: exec.signal };
         const list = await ctx.skills.list(lookup);
-        const wanted = list.filter((s) => categoryOf(s.name) === args.category);
+        const wanted = list.filter((s) => categories.includes(categoryOf(s.name)));
         if (wanted.length === 0) {
           const names = state.all.map((c) => c.name).join(", ");
-          throw new Error(`Unknown category "${args.category}". Available: ${names}`);
+          throw new Error(`Unknown categories: ${categories.join(", ")}. Available: ${names}`);
         }
         const parts = [];
+        const seen = new Set();
         for (const summary of wanted) {
+          if (seen.has(summary.name)) continue;
+          seen.add(summary.name);
           const skill = await ctx.skills.get(summary.name, lookup);
           if (!skill) continue;
           const base = skill.resourceBase;
@@ -326,17 +342,17 @@ export function apply(ctx, config = {}) {
         }
         return {
           text:
-            `Loaded ${parts.length} skills in category "${args.category}". Follow their instructions.\n\n` +
+            `Loaded ${parts.length} skills from ${categories.map((name) => `"${name}"`).join(", ")}. Follow their instructions.\n\n` +
             parts.join("\n\n"),
-          category: args.category,
+          categories,
           loaded: parts.length,
         };
       },
       presentCall: (args) => ({
         card: "generic",
-        title: `Load category ${args.category}`,
+        title: `Load ${(args.categories || []).join(" + ")}`,
         kind: "read",
-        rawInput: args.category,
+        rawInput: (args.categories || []).join(", "),
       }),
     }),
   );

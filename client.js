@@ -3,10 +3,11 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require("react");
     const h = React.createElement;
+    const PANEL_ZH = (typeof navigator !== "undefined" ? navigator.language : "zh").toLowerCase().startsWith("zh");
 
     const LABELS = {
       "Design & Visual": "设计与视觉",
-      "Doubao migration": "豆包迁移",
+
       "Trading & Finance": "交易与金融",
       "Games & 3D": "游戏与 3D",
       "Content & Writing": "内容与写作",
@@ -180,7 +181,7 @@ window.__ModuleLoader__.load({
                   style: { fontSize: 12, lineHeight: 1.65 },
                 },
                   h("code", { style: { fontSize: 11.5 } }, skill.name),
-                  h("span", { style: { ...muted, fontSize: 11.5 } }, " — " + skill.short))),
+                  h("span", { style: { ...muted, fontSize: 11.5 } }, " — " + (PANEL_ZH ? (skill.shortZh || skill.short) : (skill.short || skill.shortZh))))),
               )
             : null,
         );
