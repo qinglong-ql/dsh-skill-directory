@@ -10,6 +10,10 @@ Categorized skill loading for DeepSeek Harness.
 - `skill_load_category` returns the full `SKILL.md` contents of **every** skill in that category.
 - The host's full `<available_skills>` catalog message is filtered out, and the built-in `skill` tool is blocked by a guard.
 
+## Categories
+
+Categories are data, not code: `categories.json` defines each category's English name, Chinese label, order, hint, special badge, and match rules (prefixes, exact names, regex). A user override at `~/.dsh/skill-directory-categories.json` replaces the bundled file. Unmatched skills fall into the fallback category. The directory reloads the file on every refresh, so adding a 10th or 20th category needs no code change.
+
 ## Auto-detection
 
 The directory rescans the skill registry at most once every 5 seconds before a model step. A skill copied into `~/.dsh/skills`, or registered by another plugin, appears in the next directory without a manual refresh.

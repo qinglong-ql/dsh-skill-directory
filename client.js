@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
       "Office & Docs": "办公与文档",
       Other: "其他",
     };
-    const labelOf = (name) => LABELS[name] || name;
+    const labelOf = (category) => category.label || LABELS[category.name] || category.name;
 
     const page = {
       maxWidth: 860,
@@ -174,15 +174,15 @@ window.__ModuleLoader__.load({
           },
             h("span", { style: { ...row, gap: 8 } },
               h("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12, width: 12 } }, open ? "▾" : "▸"),
-              h("strong", { style: { fontWeight: 500 } }, labelOf(category.name)),
-              category.name === "Desktop Pet" ? h("span", { style: { fontSize: 10, padding: "1px 6px", borderRadius: 999, border: "1px solid var(--dsw-alias-border-l2)", color: "var(--dsw-alias-label-tertiary)" } }, "特殊") : null,
+              h("strong", { style: { fontWeight: 500 } }, labelOf(category)),
+              category.special || category.name === "Desktop Pet" ? h("span", { style: { fontSize: 10, padding: "1px 6px", borderRadius: 999, border: "1px solid var(--dsw-alias-border-l2)", color: "var(--dsw-alias-label-tertiary)" } }, "特殊") : null,
               h("span", { style: muted }, "(" + category.count + ")")),
             h("input", {
               type: "checkbox",
               checked: !disabled.has(category.name),
               onClick: (event) => event.stopPropagation(),
               onChange: (event) => toggle(category.name, event.target.checked),
-              "aria-label": "启用 " + labelOf(category.name),
+              "aria-label": "启用 " + labelOf(category),
             })),
           open
             ? h("div", {

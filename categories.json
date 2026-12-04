@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "fallback": "Other",
+  "categories": [
+    {
+      "name": "Design & Visual",
+      "label": "设计与视觉",
+      "order": 10,
+      "hint": "用于界面、视觉、海报与素材的设计和生成。",
+      "match": {
+        "prefixes": ["stitch-", "byted-mediakit-"],
+        "names": [
+          "animate", "animate-expo", "animation-vocabulary", "apple-design", "break-ui",
+          "emil-design-eng", "find-animation-opportunities", "improve-animations",
+          "mobile-native", "genui", "personalized-pages", "ask-sonner", "ui-ux-pro-max",
+          "character-refs", "kubai-icons", "modern-web-guidance", "novel-art",
+          "novel-characters", "openui-generate", "create-seedream-product-posters",
+          "designkit-social-media-marketing", "doubao-creative-design", "doubao-ui-design",
+          "doubao-visual-creative", "doubao-visualization", "doubao-poster-design",
+          "dreamina-canvas-cli"
+        ]
+      }
+    },
+    {
+      "name": "Trading & Finance",
+      "label": "交易与金融",
+      "order": 20,
+      "hint": "用于交易研究、筛选、仓位与风险决策。",
+      "match": { "prefixes": ["trading-"], "names": [] }
+    },
+    {
+      "name": "Games & 3D",
+      "label": "游戏与 3D",
+      "order": 30,
+      "hint": "用于游戏开发、美术、音频与发布。",
+      "match": { "prefixes": ["threejs-"], "names": ["game-dev", "ccgs-game-studio"] }
+    },
+    {
+      "name": "Desktop Pet",
+      "label": "桌面宠物",
+      "order": 35,
+      "hint": "用于桌面宠物的创建、生成与修复。",
+      "special": true,
+      "match": { "prefixes": [], "names": ["doubao-desktop-pet-builder"] }
+    },
+    {
+      "name": "Content & Writing",
+      "label": "内容与写作",
+      "order": 40,
+      "hint": "用于内容策划、写作、视频与表达。",
+      "match": {
+        "prefixes": ["novel-"],
+        "names": [
+          "deepen-request", "last30days", "seedance-20", "seedance-25", "unslop",
+          "carousel-scripter", "competitive-analysis", "doubao-explainer-video",
+          "doubao-book-writer", "doubao-creative-video", "doubao-interpretation",
+          "doubao-record", "jianying-create", "jimeng-drama"
+        ]
+      }
+    },
+    {
+      "name": "Memory & Knowledge",
+      "label": "记忆与知识",
+      "order": 50,
+      "hint": "用于知识整理、检索与长期记忆。",
+      "match": {
+        "prefixes": [],
+        "names": ["obsidian-memory", "llm-wiki", "book-to-skill", "expert-library"]
+      }
+    },
+    {
+      "name": "Engineering",
+      "label": "开发与工程",
+      "order": 60,
+      "hint": "用于代码、插件、自动化与工程交付。",
+      "match": {
+        "prefixes": ["dsh-", "ponytail", "delivery-", "report-"],
+        "names": [
+          "diagnose-windows-sandbox-acl", "grill-requirements", "official-plugins",
+          "red-green-tdd", "skill-designer", "find-plugins", "full-cycle-delivery",
+          "doubao-product-manager", "html",
+          "doubao-coding-analyze-codebase", "doubao-coding-design-solution",
+          "doubao-coding-develop-frontend-features", "doubao-coding-diagnose-and-fix-bugs",
+          "doubao-coding-review-code", "browser-operator", "computer-operator",
+          "github-remote", "doubao-cron-scheduler", "doubao-enterprise-search",
+          "doubao-pc-optimizer", "record-operations-to-skill", "skill-creator-for-work"
+        ]
+      }
+    },
+    {
+      "name": "Office & Docs",
+      "label": "办公与文档",
+      "order": 70,
+      "hint": "用于文档、表格、演示与办公协作。",
+      "match": {
+        "prefixes": ["office", "lark-"],
+        "names": ["pdf", "ppt", "sheet", "word", "tencent-channel-community"]
+      }
+    },
+    {
+      "name": "Other",
+      "label": "其他",
+      "order": 90,
+      "hint": "通用辅助技能。",
+      "fallback": true,
+      "match": { "prefixes": [], "names": [] }
+    }
+  ]
+}

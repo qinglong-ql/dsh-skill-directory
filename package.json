@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-directory",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "description": "Categorized skill directory: load only the category a task needs.",
@@ -13,6 +13,7 @@
   "files": [
     "index.js",
     "client.js",
+    "categories.json",
     "short.json",
     "short-zh.json",
     "cordis.patch.yml",

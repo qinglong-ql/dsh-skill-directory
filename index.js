@@ -34,78 +34,67 @@ function writeSettings(value) {
 }
 
 const ROUTE = "/api/skill-directory";
-const CATEGORY_ORDER = [
-  "Design & Visual",
-  "Trading & Finance",
-  "Games & 3D",
-  "Desktop Pet",
-  "Content & Writing",
-  "Memory & Knowledge",
-  "Engineering",
-  "Office & Docs",
-  "Other",
-];
+const DEFAULT_CATEGORY_CONFIG = JSON.parse(
+  fs.readFileSync(new URL("./categories.json", import.meta.url), "utf8"),
+);
+const CATEGORY_FILE = path.join(path.dirname(SETTINGS_FILE), "skill-directory-categories.json");
 
-const BUILTIN_DESIGN = new Set([
-  "animate", "animate-expo", "animation-vocabulary", "apple-design", "break-ui",
-  "emil-design-eng", "find-animation-opportunities", "improve-animations",
-  "mobile-native", "genui", "personalized-pages", "ask-sonner", "ui-ux-pro-max",
-]);
-const BUILTIN_ENGINEERING = new Set([
-  "dsh-badge", "dsh-doc", "diagnose-windows-sandbox-acl", "delivery-proof",
-  "delivery-review", "grill-requirements", "official-plugins", "ponytail",
-  "ponytail-audit", "ponytail-debt", "ponytail-gain", "ponytail-help",
-  "ponytail-review", "red-green-tdd", "report-ds-bot-issue", "skill-designer",
-  "doubao-product-manager", "html",
-  "doubao-coding-analyze-codebase", "doubao-coding-design-solution",
-  "doubao-coding-develop-frontend-features", "doubao-coding-diagnose-and-fix-bugs",
-  "doubao-coding-review-code", "browser-operator", "computer-operator",
-  "github-remote", "doubao-cron-scheduler", "doubao-enterprise-search",
-  "doubao-pc-optimizer", "record-operations-to-skill", "skill-creator-for-work",
-]);
-const CONTENT = new Set([
-  "novel-outline", "novel-script", "novel-staging", "novel-storyboard",
-  "unslop", "last30days", "seedance-20", "deepen-request",
-  "carousel-scripter", "competitive-analysis", "doubao-explainer-video",
-  "doubao-book-writer", "doubao-creative-video", "doubao-interpretation",
-  "doubao-record", "jianying-create", "jimeng-drama", "seedance-25",
-]);
-const MEMORY = new Set(["obsidian-memory", "llm-wiki", "book-to-skill", "expert-library"]);
+function loadCategoryConfig() {
+  let data = DEFAULT_CATEGORY_CONFIG;
+  try {
+    const user = JSON.parse(fs.readFileSync(CATEGORY_FILE, "utf8"));
+    if (Array.isArray(user.categories) && user.categories.length > 0) data = user;
+  } catch {
+    // no user override: use the bundled defaults
+  }
+  const raw = Array.isArray(data.categories) ? data.categories : [];
+  const categories = raw
+    .filter((c) => c && typeof c.name === "string" && c.name)
+    .map((c, index) => ({
+      name: c.name,
+      label: c.label || c.name,
+      order: Number.isFinite(c.order) ? c.order : index * 10,
+      hint: c.hint || "",
+      special: Boolean(c.special),
+      fallback: Boolean(c.fallback),
+      match: {
+        prefixes: Array.isArray(c.match?.prefixes) ? c.match.prefixes : [],
+        names: new Set(Array.isArray(c.match?.names) ? c.match.names : []),
+        patterns: (Array.isArray(c.match?.patterns) ? c.match.patterns : [])
+          .map((pattern) => {
+            try {
+              return new RegExp(pattern);
+            } catch {
+              return undefined;
+            }
+          })
+          .filter(Boolean),
+      },
+    }))
+    .sort((a, b) => a.order - b.order);
+  return {
+    categories,
+    fallback: data.fallback || categories.find((c) => c.fallback)?.name || "Other",
+  };
+}
 
-const GAME = new Set(["game-dev", "ccgs-game-studio"]);
-const DESIGN = new Set([
-  "character-refs", "kubai-icons", "modern-web-guidance", "novel-art",
-  "novel-characters", "openui-generate",
-  "create-seedream-product-posters", "designkit-social-media-marketing",
-  "doubao-creative-design", "doubao-ui-design", "doubao-visual-creative",
-  "doubao-visualization", "doubao-poster-design", "byted-mediakit-image",
-  "byted-mediakit-shared", "byted-mediakit-video", "dreamina-canvas-cli",
-]);
+let categoryConfig = loadCategoryConfig();
 
 function categoryOf(name) {
-  if (name === "doubao-desktop-pet-builder") return "Desktop Pet";
-  if (name.startsWith("lark-") || ["pdf", "ppt", "sheet", "word"].includes(name)) {
-    return "Office & Docs";
+  for (const category of categoryConfig.categories) {
+    if (category.match.names.has(name)) return category.name;
+    if (category.match.prefixes.some((prefix) => name.startsWith(prefix))) {
+      return category.name;
+    }
+    if (category.match.patterns.some((pattern) => pattern.test(name))) {
+      return category.name;
+    }
   }
-  if (["doubao-map-moa", "gift-card-redemption"].includes(name)) return "Other";
-  if (name.startsWith("trading-")) return "Trading & Finance";
-  if (name.startsWith("threejs-") || GAME.has(name)) return "Games & 3D";
-  if (name.startsWith("stitch-") || DESIGN.has(name) || BUILTIN_DESIGN.has(name)) {
-    return "Design & Visual";
-  }
-  if (MEMORY.has(name)) return "Memory & Knowledge";
-  if (CONTENT.has(name)) return "Content & Writing";
-  if (name.startsWith("office") || name.startsWith("tencent-channel")) return "Office & Docs";
-  if (
-    name.startsWith("dsh-") || name.startsWith("ponytail") ||
-    name.startsWith("delivery-") || name.startsWith("report-") ||
-    BUILTIN_ENGINEERING.has(name) || name === "find-plugins" ||
-    name === "full-cycle-delivery"
-  ) {
-    return "Engineering";
-  }
-  if (name.startsWith("novel-")) return "Content & Writing";
-  return "Other";
+  return categoryConfig.fallback;
+}
+
+function categoryDef(name) {
+  return categoryConfig.categories.find((category) => category.name === name);
 }
 
 function humanize(name) {
@@ -125,17 +114,6 @@ function truncateText(value, max) {
 function hasCJK(value) {
   return /[\u4e00-\u9fff]/.test(value);
 }
-const CATEGORY_HINT = {
-  "Design & Visual": "用于界面、视觉、海报与素材的设计和生成。",
-  "Trading & Finance": "用于交易研究、筛选、仓位与风险决策。",
-  "Games & 3D": "用于游戏开发、美术、音频与发布。",
-  "Desktop Pet": "用于桌面宠物的创建、生成与修复。",
-  "Content & Writing": "用于内容策划、写作、视频与表达。",
-  "Memory & Knowledge": "用于知识整理、检索与长期记忆。",
-  Engineering: "用于代码、插件、自动化与工程交付。",
-  "Office & Docs": "用于文档、表格、演示与办公协作。",
-  Other: "通用辅助技能。",
-};
 
 function shortOf(skill) {
   const desc = cleanText(skill.description);
@@ -145,14 +123,14 @@ function shortOf(skill) {
 
 function shortZhOf(skill) {
   const desc = cleanText(skill.description);
+  const hint = categoryDef(categoryOf(skill.name))?.hint || "通用辅助技能。";
   if (hasCJK(desc)) return truncateText(desc, 90);
   const base = SHORT_ZH[skill.name] || truncateText(desc, 80) || humanize(skill.name);
-  const hint = CATEGORY_HINT[categoryOf(skill.name)] || CATEGORY_HINT.Other;
   return truncateText(base + "。" + hint, 110);
 }
 
 function renderDirectory(categories, disabled) {
-  const enabled = categories.filter((c) => !disabled.has(c.name));
+  const enabled = categories.filter((c) => !disabled.has(c.name) && c.skills.length > 0);
   const total = enabled.reduce((n, c) => n + c.skills.length, 0);
   const lines = [
     "## Skill Directory",
@@ -201,6 +179,10 @@ export function apply(ctx, config = {}) {
     return {
       categories: state.all.map((c) => ({
         name: c.name,
+        label: c.label,
+        order: c.order,
+        hint: c.hint,
+        special: c.special,
         count: c.skills.length,
         enabled: !disabled.has(c.name),
         skills: c.skills.map((s) => ({ name: s.name, short: s.short, shortZh: s.zh })),
@@ -210,12 +192,13 @@ export function apply(ctx, config = {}) {
       tokens: state.tokens,
       disabledCategories: [...disabled],
       builtAt: state.builtAt,
-      version: "2.3.0",
+      version: "2.4.0",
     };
   }
 
   async function refresh(scope, cwd, signal) {
     try {
+      categoryConfig = loadCategoryConfig();
       const list = await ctx.skills.list({ scope, cwd, signal });
       const groups = new Map();
       for (const skill of list) {
@@ -228,11 +211,17 @@ export function apply(ctx, config = {}) {
         });
       }
       const all = [];
-      for (const cat of CATEGORY_ORDER) {
-        const skills = groups.get(cat);
-        if (!skills || skills.length === 0) continue;
+      for (const category of categoryConfig.categories) {
+        const skills = groups.get(category.name) || [];
         skills.sort((a, b) => a.name.localeCompare(b.name));
-        all.push({ name: cat, skills });
+        all.push({
+          name: category.name,
+          label: category.label,
+          order: category.order,
+          hint: category.hint,
+          special: category.special,
+          skills,
+        });
       }
       state.all = all;
       state.categories = all.filter((c) => !disabled.has(c.name));
