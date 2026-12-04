@@ -4,6 +4,19 @@ window.__ModuleLoader__.load({
     const React = require("react");
     const h = React.createElement;
 
+    const LABELS = {
+      "Design & Visual": "设计与视觉",
+      "Doubao migration": "豆包迁移",
+      "Trading & Finance": "交易与金融",
+      "Games & 3D": "游戏与 3D",
+      "Content & Writing": "内容与写作",
+      "Memory & Knowledge": "记忆与知识",
+      Engineering: "开发与工程",
+      "Office & Docs": "办公与文档",
+      Other: "其他",
+    };
+    const labelOf = (name) => LABELS[name] || name;
+
     const page = {
       maxWidth: 860,
       display: "flex",
@@ -42,6 +55,7 @@ window.__ModuleLoader__.load({
     function SettingsPage() {
       const [state, setState] = React.useState(null);
       const [disabled, setDisabled] = React.useState(null);
+      const [expanded, setExpanded] = React.useState(new Set());
       const [error, setError] = React.useState("");
       const [notice, setNotice] = React.useState("");
       const [saving, setSaving] = React.useState(false);
@@ -100,17 +114,82 @@ window.__ModuleLoader__.load({
         setNotice("");
       }
 
+      function expand(name) {
+        setExpanded((old) => {
+          const next = new Set(old);
+          if (next.has(name)) next.delete(name);
+          else next.add(name);
+          return next;
+        });
+      }
+
       if (!state) {
         return h("div", { style: page },
           h("h2", { style: { margin: 0 } }, "能力三卷"),
-          error ? h("p", { role: "alert", style: muted }, error) : h("p", { role: "status", style: muted }, "正在读取插件状态…"));
+          error
+            ? h("p", { role: "alert", style: muted }, error)
+            : h("p", { role: "status", style: muted }, "正在读取插件状态…"));
       }
 
       const enabledCount = state.categories.filter((c) => c.enabled).length;
+
+      function renderCategory(category) {
+        const open = expanded.has(category.name);
+        const skills = category.skills || [];
+        return h("div", {
+          key: category.name,
+          style: { borderTop: "1px solid var(--dsw-alias-border-l2)", paddingTop: 10 },
+        },
+          h("div", {
+            style: { ...row, justifyContent: "space-between", cursor: "pointer" },
+            onClick: () => expand(category.name),
+            role: "button",
+            tabIndex: 0,
+            onKeyDown: (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                expand(category.name);
+              }
+            },
+            "aria-expanded": open,
+          },
+            h("span", { style: { ...row, gap: 8 } },
+              h("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12, width: 12 } }, open ? "▾" : "▸"),
+              h("strong", { style: { fontWeight: 500 } }, labelOf(category.name)),
+              h("span", { style: muted }, "(" + category.count + ")")),
+            h("input", {
+              type: "checkbox",
+              checked: !disabled.has(category.name),
+              onClick: (event) => event.stopPropagation(),
+              onChange: (event) => toggle(category.name, event.target.checked),
+              "aria-label": "启用 " + labelOf(category.name),
+            })),
+          open
+            ? h("div", {
+                style: {
+                  margin: "8px 0 2px 20px",
+                  paddingLeft: 12,
+                  borderLeft: "2px solid var(--dsw-alias-border-l2)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 4,
+                },
+              },
+                ...skills.map((skill) => h("div", {
+                  key: skill.name,
+                  style: { fontSize: 12, lineHeight: 1.65 },
+                },
+                  h("code", { style: { fontSize: 11.5 } }, skill.name),
+                  h("span", { style: { ...muted, fontSize: 11.5 } }, " — " + skill.short))),
+              )
+            : null,
+        );
+      }
+
       return h("div", { style: page },
         h("div", null,
           h("h2", { style: { margin: "0 0 6px" } }, "能力三卷"),
-          h("p", { style: muted }, "模型先读这份英文短目录，再按任务选择分类；选中分类时加载该分类下全部技能的完整说明。DSH 自带的全量技能目录不会进入会话。")),
+          h("p", { style: muted }, "模型先读一份英文短目录，再按任务内容选择分类；选中分类时加载该分类下全部技能的完整说明。DSH 自带的全量技能目录不会进入会话。")),
         error ? h("p", { role: "alert", style: muted }, error) : null,
         notice ? h("p", { role: "status", style: muted }, notice) : null,
         h("div", { style: { ...card, flexDirection: "row", gap: 24, flexWrap: "wrap" } },
@@ -124,19 +203,8 @@ window.__ModuleLoader__.load({
             h("div", { style: row },
               h("button", { type: "button", style: button, disabled: saving, onClick: refresh }, "刷新"),
               h("button", { type: "button", style: button, disabled: saving, onClick: save }, saving ? "保存中…" : "保存"))),
-          h("p", { style: muted }, "关闭一个分类后，它的技能不会出现在目录里，也不会被加载。"),
-          ...state.categories.map((category) => h("label", {
-            key: category.name,
-            style: { ...row, justifyContent: "space-between", borderTop: "1px solid var(--dsw-alias-border-l2)", paddingTop: 10 },
-          },
-            h("span", null, category.name, " ", h("span", { style: muted }, "(" + category.count + ")")),
-            h("input", {
-              type: "checkbox",
-              checked: !disabled.has(category.name),
-              onChange: (event) => toggle(category.name, event.target.checked),
-              "aria-label": "启用 " + category.name,
-            }))),
-        ),
+          h("p", { style: muted }, "点击分类名展开该分类下的技能清单；右侧开关决定该分类是否进入目录。"),
+          ...state.categories.map(renderCategory)),
         h("div", { style: card },
           h("strong", null, "工作方式"),
           h("p", { style: muted }, "1. 你发消息。2. 模型读系统提示里的短目录，按内容选择分类（设计 / 金融 / 开发…）。3. 调用 skill_load_category 取回该分类全部技能全文。4. 按技能说明执行。"),

@@ -157,14 +157,14 @@ export function apply(ctx, config = {}) {
         name: c.name,
         count: c.skills.length,
         enabled: !disabled.has(c.name),
-        skills: c.skills.slice(0, 12).map((s) => s.name),
+        skills: c.skills.map((s) => ({ name: s.name, short: s.short })),
       })),
       total: state.total,
       chars: state.chars,
       tokens: state.tokens,
       disabledCategories: [...disabled],
       builtAt: state.builtAt,
-      version: "1.0.0",
+      version: "1.2.0",
     };
   }
 
