@@ -1,0 +1,164 @@
+window.__ModuleLoader__.load({
+  id: "@local/dsh-capability-kit",
+  factory(require) {
+    const React = require("react");
+    const h = React.createElement;
+
+    const page = {
+      maxWidth: 860,
+      display: "flex",
+      flexDirection: "column",
+      gap: 18,
+      color: "var(--dsw-alias-label-primary)",
+      paddingBottom: 32,
+    };
+    const muted = {
+      margin: 0,
+      color: "var(--dsw-alias-label-tertiary)",
+      fontSize: 13,
+      lineHeight: 1.7,
+      fontWeight: 400,
+    };
+    const card = {
+      border: "1px solid var(--dsw-alias-border-l2)",
+      borderRadius: 10,
+      padding: "14px 16px",
+      display: "flex",
+      flexDirection: "column",
+      gap: 10,
+    };
+    const row = { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" };
+    const button = {
+      font: "inherit",
+      fontSize: 13,
+      padding: "7px 14px",
+      borderRadius: 8,
+      border: "1px solid var(--dsw-alias-border-l2)",
+      background: "var(--dsw-alias-bg-base)",
+      color: "var(--dsw-alias-label-primary)",
+      cursor: "pointer",
+    };
+
+    function SettingsPage() {
+      const [state, setState] = React.useState(null);
+      const [disabled, setDisabled] = React.useState(null);
+      const [error, setError] = React.useState("");
+      const [notice, setNotice] = React.useState("");
+      const [saving, setSaving] = React.useState(false);
+
+      async function refresh() {
+        try {
+          const response = await fetch("/api/capability-kit/state", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+          const value = await response.json();
+          if (!response.ok) throw new Error(value.error || "读取目录状态失败。");
+          setState(value);
+          setDisabled(new Set(value.disabledCategories || []));
+          setError("");
+        } catch (failure) {
+          setError(failure.message || "读取目录状态失败。");
+        }
+      }
+
+      React.useEffect(() => {
+        void refresh();
+      }, []);
+
+      async function save() {
+        if (!disabled || saving) return;
+        setSaving(true);
+        setError("");
+        setNotice("");
+        try {
+          const response = await fetch("/api/capability-kit/config", {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ disabledCategories: [...disabled] }),
+          });
+          const value = await response.json();
+          if (!response.ok) throw new Error(value.error || "保存失败。");
+          setState(value);
+          setNotice("已保存。下一次模型请求使用新的目录。");
+        } catch (failure) {
+          setError(failure.message || "保存失败。");
+        } finally {
+          setSaving(false);
+        }
+      }
+
+      function toggle(name, enabled) {
+        if (!disabled) return;
+        const next = new Set(disabled);
+        if (enabled) next.delete(name);
+        else next.add(name);
+        setDisabled(next);
+        setNotice("");
+      }
+
+      if (!state) {
+        return h("div", { style: page },
+          h("h2", { style: { margin: 0 } }, "能力三卷"),
+          error ? h("p", { role: "alert", style: muted }, error) : h("p", { role: "status", style: muted }, "正在读取插件状态…"));
+      }
+
+      const enabledCount = state.categories.filter((c) => c.enabled).length;
+      return h("div", { style: page },
+        h("div", null,
+          h("h2", { style: { margin: "0 0 6px" } }, "能力三卷"),
+          h("p", { style: muted }, "模型先读这份英文短目录，再按任务选择分类；选中分类时加载该分类下全部技能的完整说明。DSH 自带的全量技能目录不会进入会话。")),
+        error ? h("p", { role: "alert", style: muted }, error) : null,
+        notice ? h("p", { role: "status", style: muted }, notice) : null,
+        h("div", { style: { ...card, flexDirection: "row", gap: 24, flexWrap: "wrap" } },
+          h("div", null, h("div", { style: muted }, "启用分类"), h("strong", null, enabledCount + " / " + state.categories.length)),
+          h("div", null, h("div", { style: muted }, "技能总数"), h("strong", null, String(state.total))),
+          h("div", null, h("div", { style: muted }, "目录约"), h("strong", null, state.tokens.toLocaleString() + " tokens")),
+          h("div", null, h("div", { style: muted }, "构建时间"), h("strong", null, state.builtAt ? new Date(state.builtAt).toLocaleTimeString() : "—"))),
+        h("div", { style: card },
+          h("div", { style: { ...row, justifyContent: "space-between" } },
+            h("strong", null, "分类"),
+            h("div", { style: row },
+              h("button", { type: "button", style: button, disabled: saving, onClick: refresh }, "刷新"),
+              h("button", { type: "button", style: button, disabled: saving, onClick: save }, saving ? "保存中…" : "保存"))),
+          h("p", { style: muted }, "关闭一个分类后，它的技能不会出现在目录里，也不会被加载。"),
+          ...state.categories.map((category) => h("label", {
+            key: category.name,
+            style: { ...row, justifyContent: "space-between", borderTop: "1px solid var(--dsw-alias-border-l2)", paddingTop: 10 },
+          },
+            h("span", null, category.name, " ", h("span", { style: muted }, "(" + category.count + ")")),
+            h("input", {
+              type: "checkbox",
+              checked: !disabled.has(category.name),
+              onChange: (event) => toggle(category.name, event.target.checked),
+              "aria-label": "启用 " + category.name,
+            }))),
+        ),
+        h("div", { style: card },
+          h("strong", null, "工作方式"),
+          h("p", { style: muted }, "1. 你发消息。2. 模型读系统提示里的短目录，按内容选择分类（设计 / 金融 / 开发…）。3. 调用 skill_load_category 取回该分类全部技能全文。4. 按技能说明执行。"),
+          h("p", { style: muted }, "分类是模型按任务动态选的，不会固定上传某一类；其他分类不会进入上下文。")),
+      );
+    }
+
+    return {
+      inject: ["slots"],
+      apply(ctx) {
+        ctx.slots.inject("settings.section", () =>
+          ctx.slots.register(
+            {
+              name: "settings.section",
+              id: "capability-kit",
+              order: 25,
+              label: () => "能力三卷",
+            },
+            SettingsPage,
+          ),
+        );
+      },
+    };
+  },
+});
