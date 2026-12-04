@@ -2,26 +2,13 @@
 
 给 DeepSeek Harness（DSH）的技能系统加一层「目录」：
 
-- 模型先读一份**英文短目录**：9 个分类、每个技能一行「名称 — 说明」。
-- 模型按任务内容**动态选择一个或多个分类**：设计任务选 Design & Visual，金融任务选 Trading & Finance，开发任务选 Engineering，设计+开发可同时加载两类。
+- 模型先读一份**英文短目录**：分类、每个技能一行「名称 — 说明」。
+- 模型按任务内容**动态选择一个或多个分类**：设计任务选 Design & Visual，金融任务选 Trading & Finance，设计+开发可同时加载。
 - 选中分类后，`skill_load_category({ categories: [...] })` 一次返回这些分类下**全部技能**的完整 `SKILL.md`。
 - DSH 自带的全量技能目录不会进入会话；其他分类不会被上传。
 - 设置页可以开关分类、查看技能数与目录 token 估算；说明按面板语言显示中文。
 - 新技能放进 `~/.dsh/skills` 或由插件注册后，约 5 秒内自动进入目录，无需手动刷新。
 - 设置页左侧是黑白线条书本图标，跟随主题明暗。
-
-## 分类不是写死的
-
-分类定义在 `categories.json`，不在代码里。每个分类可以配置：
-
-- `name`：目录里给模型看的英文名
-- `label`：设置页显示的中文名
-- `order`：排序
-- `hint`：该分类的用途说明
-- `special`：是否显示「特殊」标记
-- `match.prefixes` / `match.names` / `match.patterns`：按技能名前缀、精确名或正则归入该类
-
-要加第 10 个、第 20 个分类，只需新增一条配置，不用改代码。用户自己的分类写进 `~/.dsh/skill-directory-categories.json`（同结构，存在时覆盖内置配置）；插件每 5 秒刷新时会重新读取。没有匹配到任何规则的技能进入 `fallback` 分类。
 
 ## 当前规模
 
@@ -35,10 +22,10 @@ DSH 默认会在每次模型请求前注入全部技能的目录。技能装得�
 
 ```
 用户消息
-  → system prompt 里的分类目录（名称 + 一句英文说明）
+  → system prompt 里的分类目录（名称 + 一句说明）
   → 模型判断任务类型，选一个或多个分类
   → skill_load_category({ categories: [...] })
-  → 该分类全部技能全文
+  → 这些分类下全部技能全文
   → 执行
 ```
 
@@ -65,11 +52,43 @@ DSH 默认会在每次模型请求前注入全部技能的目录。技能装得�
 
 也可以在设置页 **设置 → 技能目录**：
 
-- 查看启用分类、技能总数、目录约多少 tokens；\n- 点击分类名展开该分类下的技能清单（分类与说明用中文展示，给模型看的目录仍是英文）；
+- 查看启用分类、技能总数、目录约多少 tokens；
+- 点击分类名展开该分类下的技能清单（分类与说明用中文展示，给模型看的目录仍是英文）；
 - 关闭不需要的分类（例如不用的 Trading & Finance）；
 - 保存后下一次模型请求生效。
 
 设置保存在 `~/.dsh/skill-directory.json`（Windows：`C:\Users\<你>\.dsh\skill-directory.json`）。
+
+## 分类不是写死的
+
+分类定义在 `categories.json`，不在代码里。每个分类可以配置：
+
+```json
+{
+  "name": "A-Share",
+  "label": "A股",
+  "order": 25,
+  "hint": "用于 A 股行情、选股与交易计划。",
+  "special": false,
+  "match": {
+    "prefixes": ["trading-cn-"],
+    "names": ["my-a-share-skill"],
+    "patterns": ["^a-share-"]
+  }
+}
+```
+
+- `name`：模型目录里显示的英文分类名
+- `label`：设置页显示的中文名
+- `order`：排序
+- `hint`：该分类用途
+- `special`：是否显示「特殊」标记
+- `match.prefixes` / `match.names` / `match.patterns`：按技能名前缀、精确名或正则归入该类
+- 没有匹配到任何规则的技能进入 `fallback` 分类
+
+要加第 10 个、第 20 个分类，只需新增一条配置，不用改代码。
+
+用户自己的分类写进 `~/.dsh/skill-directory-categories.json`（同结构，存在时覆盖内置配置）；插件每 5 秒刷新时会重新读取。
 
 ## 工具
 
@@ -83,27 +102,40 @@ DSH 默认会在每次模型请求前注入全部技能的目录。技能装得�
 ## 目录格式
 
 ```markdown
-### Design & Visual (35)
-- `animate` — Design and implement web animations
-- `doubao-ui-design` — UI design and clickable prototypes
+### Design & Visual (46)
+- `animate` — Build an animation from scratch, making the decisions...
+- `doubao-ui-design` — 豆包官方 UI 设计：用于可评审网页或移动端界面...
 ```
 
-短说明来自 `short.json`（人工整理）+ 技能自身 `description` 截断兜底；新增技能会自动进入目录。
+说明来自技能自身的 `description`（截断），中文展示时优先用技能自带中文描述；`short.json` / `short-zh.json` 是可选的短说明覆盖表。新增技能会自动进入目录。
+
+## 自动识别
+
+插件在每次模型请求前最多每 5 秒重扫一次技能注册表：
+
+- 复制进 `~/.dsh/skills` 的新技能，自动出现；
+- 其他 DSH 插件注册的技能，也会自动出现；
+- 不需要手动点「刷新」。
 
 ## 已知限制
 
-- 分类按技能名前缀与内置映射规则划分；特殊技能可在 `index.js` 的 `categoryOf` 中调整。
-- 目录在 agent 创建时构建；技能增删后，新会话或调用 `skill_catalog` 刷新。
+- 分类规则按技能名匹配；需要调整时改 `categories.json`，不要改代码。
+- 目录在 agent 创建时构建，之后每 5 秒自动刷新；也可以调用 `skill_catalog` 立刻刷新。
 - 「整类加载」意味着分类越大，加载的全文越多；这是本插件按需求做出的取舍。
 - 插件依赖 DSH 的 `agent/pre-step` 消息结构；升级 DSH 后建议先用新会话验证一次。
 
 ## 开发
 
 - `index.js`：Host 端（目录、工具、门禁、设置接口）
-- `client.js`：设置页（`settings.section` 插槽）
-- `short.json`：英文短说明
+- `client.js`：设置页（`settings.section` 插槽、书本图标）
+- `categories.json`：分类定义
+- `short.json` / `short-zh.json`：短说明覆盖表
 - `cordis.patch.yml`：bundle 安装声明
 
-## License
+## 许可证
 
-MIT
+MIT License
+
+Copyright (c) 2026 qinglong-ql
+
+你可以自由使用、修改、分发本插件，包括商业用途，只需保留版权声明与许可证文本。完整条款见仓库根目录的 [LICENSE](LICENSE)。
