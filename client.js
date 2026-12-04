@@ -208,7 +208,7 @@ window.__ModuleLoader__.load({
           ...state.categories.map(renderCategory)),
         h("div", { style: card },
           h("strong", null, "工作方式"),
-          h("p", { style: muted }, "1. 你发消息。2. 模型读系统提示里的短目录，按内容选择分类（设计 / 金融 / 开发…）。3. 调用 skill_load_category 取回该分类全部技能全文。4. 按技能说明执行。"),
+          h("p", { style: muted }, "1. 你发消息。2. 模型读系统提示里的短目录，按内容选择一个或多个分类（设计 / 金融 / 开发…）。3. 调用 skill_load_category({ categories: [...] }) 取回这些分类全部技能全文。4. 按技能说明执行。"),
           h("p", { style: muted }, "分类是模型按任务动态选的，不会固定上传某一类；其他分类不会进入上下文。")),
       );
     }

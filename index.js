@@ -214,7 +214,7 @@ export function apply(ctx, config = {}) {
   ctx.effect(() =>
     ctx.tools.guard((exec) =>
       exec.name === "skill"
-        ? "Use skill_load_category with one category from the skill directory; the per-skill loader is disabled."
+        ? "Use skill_load_category with the categories from the skill directory; the per-skill loader is disabled."
         : undefined,
     ),
   );

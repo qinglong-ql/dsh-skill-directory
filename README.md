@@ -18,7 +18,7 @@ DSH 默认会在每次模型请求前注入全部技能的目录。技能装得�
 用户消息
   → system prompt 里的分类目录（名称 + 一句英文说明）
   → 模型判断任务类型，选一个分类
-  → skill_load_category(分类)
+  → skill_load_category({ categories: [...] })
   → 该分类全部技能全文
   → 执行
 ```
@@ -57,7 +57,7 @@ DSH 默认会在每次模型请求前注入全部技能的目录。技能装得�
 | 工具 | 作用 |
 |---|---|
 | `skill_catalog` | 列出分类与数量，刷新目录 |
-| `skill_load_category` | 加载某个分类下全部技能的完整说明 |
+| `skill_load_category` | 加载一个或多个分类下全部技能的完整说明 |
 
 内置的 `skill` 工具会被禁用：模型如果尝试逐个加载，会得到提示改用 `skill_load_category`。DSH 注入的 `<available_skills>` 全量目录消息会在 `agent/pre-step` 被过滤掉。
 
