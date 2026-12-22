@@ -16,7 +16,7 @@ jobs:
           curl -sL -o bob https://github.com/Bndrwe/bob/releases/download/v1.1.1/bob-linux-x86_64
           chmod +x bob
           file bob
-      - name: Smoke test: bob spec
+      - name: "Smoke test: bob spec"
         run: |
           ./bob spec > spec.txt 2> spec.err || exit 1
           echo "spec bytes: $(wc -c < spec.txt)"
