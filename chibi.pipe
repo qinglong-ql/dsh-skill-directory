@@ -1,138 +1,214 @@
-# Chibi whale girl (from reference illustration) — Bob-Pipe
-# Front = -y, ground z = 0, metres.
+# Chibi Chinese-style whale girl v5 — Bob-Pipe
+# Front = -y, ground z = 0, metres. 2.5-head chibi, walking pose, pure white bg (transparent PNG).
 
-# ---------- dress (white hanfu-like, flared skirt)
+def star4(r) = [((r if i%2==0 else r*0.28)*cos(radians(45*i)), (r if i%2==0 else r*0.28)*sin(radians(45*i))) for i in range(8)]
+def star5(r) = [((r if i%2==0 else r*0.42)*cos(radians(90+36*i)), (r if i%2==0 else r*0.42)*sin(radians(90+36*i))) for i in range(10)]
+def boot(rx, px, py, pz) = join(tube([(0,0,0.150),(0,0,0.045)], [0.050,0.047], segs=24), tube([(0,0,0.045),(0,-0.085,0.040)], [0.047,0.038], segs=24)) | rot(rx,0,0) | move(px,py,pz)
+
+# ---------- dress (white, flared skirt)
 dress = revolve([(0,0.300),(0.225,0.300),(0.240,0.335),(0.215,0.385),(0.170,0.460),(0.135,0.515),(0.115,0.550),(0.112,0.600),(0.120,0.630),(0.100,0.652),(0.060,0.662),(0,0.662)], segs=64)
   | mat(color=(0.96,0.97,0.99), roughness=0.78)
 
-# blue hem band
-hem = cyl(0.244, 0.052, z0=0.302, segs=64) | mat(color=(0.17,0.36,0.72), roughness=0.55)
+# blue-dye gradient hem (two bands: light-mid blue above, deep blue below)
+hem_mid = cyl(0.243, 0.045, z0=0.330, segs=64) | mat(color=(0.55,0.74,0.94), roughness=0.65)
+hem_deep = cyl(0.246, 0.036, z0=0.301, segs=64) | mat(color=(0.16,0.36,0.72), roughness=0.55)
 
-# dark navy sash + knot + hanging strips
-sash = join(cyl(0.140, 0.060, z0=0.520, segs=64),
-  box(0.060, 0.035, 0.045, at=(0,-0.140,0.548)),
-  box(0.030, 0.018, 0.125) | rot(0,14,0) | move(0.034,-0.138,0.478),
-  box(0.030, 0.018, 0.125) | rot(0,-14,0) | move(-0.034,-0.138,0.478))
+# deep blue sash: band + knot + bow + two hanging ends (sheet)
+_sashend1 = sheet(rows=[[(0.020+0.030*u+0.016*w, -0.142-0.012*u, 0.522-0.150*u) for w in (-1,0,1)] for u in [i/6 for i in range(7)]], t=0.004)
+_sashend2 = sheet(rows=[[(-0.020-0.030*u+0.016*w, -0.142-0.012*u, 0.522-0.130*u) for w in (-1,0,1)] for u in [i/6 for i in range(7)]], t=0.004)
+sash = join(cyl(0.142, 0.062, z0=0.518, segs=64),
+  box(0.060, 0.036, 0.048, at=(0,-0.140,0.548)),
+  sphere(0.032, segs=20, rings=14) | scale(1.5,0.45,0.85) | rot(0,0,18) | move(0.070,-0.140,0.552),
+  sphere(0.032, segs=20, rings=14) | scale(1.5,0.45,0.85) | rot(0,0,-18) | move(-0.070,-0.140,0.552),
+  _sashend1, _sashend2)
   | mat(color=(0.08,0.13,0.30), roughness=0.55)
 
-# collar V
-collar = join(box(0.020, 0.014, 0.115) | rot(0,34,0) | move(-0.040,-0.105,0.600),
-  box(0.020, 0.014, 0.115) | rot(0,-34,0) | move(0.040,-0.105,0.600))
+# cross collar, right over left (youren): wearer's left lapel (+x, in front) crosses to -x
+collar = join(
+  box(0.030, 0.012, 0.170) | rot(0,39,0) | move(0.0325,-0.116,0.570),
+  box(0.026, 0.012, 0.135) | rot(0,-42,0) | move(-0.040,-0.108,0.585))
   | mat(color=(0.08,0.13,0.30), roughness=0.55)
 
 # ---------- skin: head, neck, legs, hands
-head = sphere(0.210, segs=48, rings=32) | scale(1.0,0.96,0.98) | move(0,0,0.780)
+head = sphere(0.210, segs=56, rings=40) | scale(1.0,0.96,0.98) | move(0,0,0.780)
   | mat(color=(0.99,0.87,0.80), roughness=0.55, subsurface=0.25)
 neck = cyl(0.042, 0.085, z0=0.600, segs=24) | mat(color=(0.99,0.87,0.80), roughness=0.55)
 legs = join(
-  tube([(0.075,0,0.345),(0.075,-0.005,0.250),(0.078,0,0.135)], [0.042,0.036,0.032], segs=24),
-  tube([(-0.075,0,0.345),(-0.075,-0.005,0.250),(-0.078,0,0.135)], [0.042,0.036,0.032], segs=24))
+  tube([(0.075,0,0.365),(0.078,-0.015,0.255),(0.080,-0.030,0.165)], [0.043,0.036,0.033], segs=24),
+  tube([(-0.075,0,0.365),(-0.078,0.015,0.262),(-0.080,0.045,0.185)], [0.043,0.036,0.033], segs=24))
   | mat(color=(0.99,0.87,0.80), roughness=0.55)
 hands = join(
-  sphere(0.040, segs=24, rings=16) | move(-0.300,-0.065,0.545),
-  sphere(0.038, segs=24, rings=16) | move(0.325,-0.020,0.490))
+  sphere(0.038, segs=24, rings=16) | scale(1.0,0.9,1.1) | move(-0.305,-0.070,0.545),
+  sphere(0.036, segs=24, rings=16) | scale(1.15,0.65,1.05) | move(0.335,-0.020,0.505),
+  tube([(0.348,-0.020,0.524),(0.383,-0.022,0.532)], [0.009,0.006], segs=12),
+  tube([(0.352,-0.020,0.512),(0.390,-0.022,0.515)], [0.009,0.006], segs=12),
+  tube([(0.350,-0.020,0.500),(0.386,-0.022,0.498)], [0.009,0.006], segs=12),
+  tube([(0.344,-0.020,0.488),(0.376,-0.022,0.482)], [0.008,0.005], segs=12),
+  tube([(0.328,-0.024,0.527),(0.341,-0.026,0.547)], [0.010,0.006], segs=12))
   | mat(color=(0.99,0.87,0.80), roughness=0.55)
 
-# ---------- sleeves (white bell sleeves)
+# ---------- wide sleeves (white) + ink-blue cuffs + translucent fin gauze
 sleeves = join(
-  tube([(-0.115,0,0.615),(-0.210,-0.030,0.585),(-0.285,-0.060,0.555)], [0.055,0.075,0.095], segs=24),
-  tube([(0.115,0,0.615),(0.210,-0.010,0.555),(0.300,-0.020,0.500)], [0.055,0.075,0.100], segs=24))
+  tube([(-0.115,0,0.615),(-0.200,-0.020,0.600),(-0.270,-0.050,0.580)], [0.055,0.070,0.085], segs=24),
+  tube([(0.115,0,0.615),(0.200,-0.010,0.580),(0.285,-0.015,0.540)], [0.055,0.072,0.090], segs=24))
   | mat(color=(0.96,0.97,0.99), roughness=0.78)
+cuffs = join(
+  tube([(-0.250,-0.042,0.588),(-0.285,-0.058,0.570)], [0.090,0.098], segs=24),
+  tube([(0.265,-0.014,0.548),(0.305,-0.017,0.525)], [0.094,0.102], segs=24))
+  | mat(color=(0.16,0.36,0.72), roughness=0.55)
+_fin1 = sheet(rows=[[(-0.295-0.30*u, -0.055+0.04*u+0.02*sin(5*u), 0.565+0.22*u+0.08*u*u + w*(0.030+0.075*u)*sin(2.6*u+0.5)) for w in (-1,0,1)] for u in [i/10 for i in range(11)]], t=0.004)
+_fin2 = sheet(rows=[[(0.325+0.30*u, -0.020+0.03*u+0.02*sin(5*u), 0.500-0.06*u+0.05*u*u + w*(0.030+0.070*u)*sin(2.6*u+0.4)) for w in (-1,0,1)] for u in [i/10 for i in range(11)]], t=0.004)
+fins = join(_fin1, _fin2) | mat(color=(0.72,0.86,0.98), roughness=0.35, alpha=0.55)
 
-# ---------- hair
-_hair_cap = sphere(0.232, segs=48, rings=32) | scale(1.0,1.0,0.98) | move(0,0.015,0.790)
-  | cut(box(0.300, 0.300, 0.250, at=(0,-0.150,0.700)))
-# scalloped bangs across the forehead
+# ---------- hair (dark navy): cap + bangs + side locks + high ponytail (2 strands)
+_hair_cap = sphere(0.236, segs=56, rings=40) | scale(1.0,1.0,0.98) | move(0,0.015,0.790)
+  | cut(box(0.320, 0.320, 0.280, at=(0,-0.155,0.715)))
 _bangs = join(
-  sphere(0.050, segs=24, rings=16) | scale(1.05,0.42,0.90) | move(-0.095,-0.168,0.858),
-  sphere(0.055, segs=24, rings=16) | scale(1.05,0.42,0.95) | move(-0.040,-0.175,0.850),
-  sphere(0.055, segs=24, rings=16) | scale(1.05,0.42,0.95) | move(0.030,-0.175,0.852),
-  sphere(0.050, segs=24, rings=16) | scale(1.05,0.42,0.90) | move(0.095,-0.168,0.858))
+  tube([(-0.100,-0.180,0.880),(-0.105,-0.196,0.855),(-0.108,-0.190,0.830)], [0.032,0.028,0.006], segs=16),
+  tube([(-0.050,-0.180,0.884),(-0.052,-0.198,0.855),(-0.054,-0.192,0.818)], [0.033,0.029,0.006], segs=16),
+  tube([(0.000,-0.180,0.886),(0.000,-0.199,0.856),(0.000,-0.193,0.826)], [0.034,0.030,0.006], segs=16),
+  tube([(0.050,-0.180,0.884),(0.052,-0.198,0.855),(0.054,-0.192,0.820)], [0.033,0.029,0.006], segs=16),
+  tube([(0.100,-0.180,0.880),(0.105,-0.196,0.855),(0.108,-0.190,0.832)], [0.032,0.028,0.006], segs=16),
+  tube([(-0.150,-0.165,0.875),(-0.165,-0.170,0.820),(-0.160,-0.150,0.775)], [0.030,0.024,0.006], segs=16),
+  tube([(0.150,-0.165,0.875),(0.165,-0.170,0.820),(0.160,-0.150,0.775)], [0.030,0.024,0.006], segs=16))
 hair = join(_hair_cap, _bangs,
-  tube([(0.170,-0.100,0.840),(0.188,-0.112,0.745),(0.190,-0.098,0.640),(0.180,-0.085,0.560)], [0.040,0.046,0.038,0.012], segs=20),
-  tube([(-0.170,-0.100,0.840),(-0.188,-0.112,0.745),(-0.190,-0.098,0.640),(-0.180,-0.085,0.560)], [0.040,0.046,0.038,0.012], segs=20),
-  tube([(0.020,0.060,0.985),(0.065,0.085,1.045),(0.125,0.115,1.085),(0.200,0.145,1.085),(0.280,0.170,1.045),(0.345,0.188,0.965),(0.395,0.198,0.870),(0.420,0.200,0.770),(0.418,0.196,0.680)], [0.055,0.072,0.082,0.082,0.075,0.062,0.048,0.034,0.014], segs=24))
+  tube([(0.170,-0.100,0.845),(0.188,-0.112,0.745),(0.190,-0.098,0.640),(0.180,-0.085,0.560)], [0.040,0.046,0.038,0.012], segs=20),
+  tube([(-0.170,-0.100,0.845),(-0.188,-0.112,0.745),(-0.190,-0.098,0.640),(-0.180,-0.085,0.560)], [0.040,0.046,0.038,0.012], segs=20),
+  tube([(0.020,0.060,0.985),(0.060,0.080,1.040),(0.110,0.105,1.080),(0.175,0.130,1.095),(0.245,0.155,1.075),(0.310,0.175,1.020),(0.360,0.190,0.945),(0.395,0.198,0.860),(0.415,0.200,0.775),(0.420,0.198,0.700),(0.415,0.195,0.655)], [0.055,0.072,0.085,0.090,0.088,0.080,0.070,0.058,0.045,0.030,0.012], segs=24),
+  tube([(0.030,0.100,0.990),(0.090,0.130,1.060),(0.160,0.160,1.100),(0.240,0.190,1.090),(0.310,0.210,1.030),(0.360,0.220,0.950),(0.390,0.220,0.860)], [0.045,0.060,0.070,0.068,0.058,0.045,0.020], segs=24))
   | mat(color=(0.08,0.11,0.23), roughness=0.50)
 
-# blue hair tips + whale hairpin
+# bright blue hair tips (side locks + ponytail ends)
 tips = join(
   tube([(0.180,-0.098,0.645),(0.178,-0.090,0.605),(0.175,-0.085,0.555)], [0.039,0.030,0.010], segs=20),
   tube([(-0.180,-0.098,0.645),(-0.178,-0.090,0.605),(-0.175,-0.085,0.555)], [0.039,0.030,0.010], segs=20),
-  tube([(0.402,0.197,0.805),(0.420,0.200,0.745),(0.414,0.197,0.675)], [0.048,0.038,0.016], segs=24),
-  sphere(0.028, segs=20, rings=12) | scale(1.5,0.55,0.75) | rot(0,0,15) | move(-0.085,-0.060,0.990))
-  | mat(color=(0.17,0.36,0.72), roughness=0.50)
+  tube([(0.405,0.199,0.820),(0.415,0.200,0.750),(0.418,0.198,0.700),(0.414,0.196,0.655)], [0.048,0.040,0.028,0.012], segs=24),
+  tube([(0.375,0.220,0.880),(0.388,0.220,0.830),(0.392,0.220,0.800)], [0.042,0.032,0.014], segs=24))
+  | mat(color=(0.22,0.48,0.88), roughness=0.45)
 
-# ---------- eyes
-eyew = join(
-  sphere(0.048, segs=24, rings=16) | scale(0.85,0.35,1.05) | move(0.075,-0.192,0.785),
-  sphere(0.048, segs=24, rings=16) | scale(0.85,0.35,1.05) | move(-0.075,-0.192,0.785))
-  | mat(color=(0.98,0.98,1.00), roughness=0.25)
-iris = join(
-  sphere(0.040, segs=24, rings=16) | scale(0.85,0.30,1.00) | move(0.075,-0.203,0.783),
-  sphere(0.040, segs=24, rings=16) | scale(0.85,0.30,1.00) | move(-0.075,-0.203,0.783))
-  | mat(color=(0.15,0.38,0.82), roughness=0.15)
-pupil = join(
-  sphere(0.022, segs=20, rings=12) | scale(0.80,0.30,1.00) | move(0.075,-0.209,0.783),
-  sphere(0.022, segs=20, rings=12) | scale(0.80,0.30,1.00) | move(-0.075,-0.209,0.783))
-  | mat(color=(0.04,0.06,0.14), roughness=0.15)
-spark = join(
-  sphere(0.012, segs=16, rings=10) | move(0.060,-0.216,0.800),
-  sphere(0.012, segs=16, rings=10) | move(-0.090,-0.216,0.800),
-  sphere(0.006, segs=12, rings=8) | move(0.090,-0.214,0.768),
-  sphere(0.006, segs=12, rings=8) | move(-0.060,-0.214,0.768))
-  | mat(color=(1.0,1.0,1.0), roughness=0.10)
+# blue whale hairpin on top of the head
+hairpin = join(
+  sphere(0.032, segs=24, rings=16) | scale(1.6,0.55,0.85) | rot(0,0,18) | move(-0.090,-0.058,0.992),
+  sphere(0.018, segs=16, rings=12) | scale(1.0,0.55,0.75) | rot(0,0,18) | move(-0.146,-0.058,1.010),
+  sphere(0.016, segs=16, rings=12) | scale(1.0,0.55,0.60) | rot(0,0,55) | move(-0.160,-0.058,1.024),
+  sphere(0.016, segs=16, rings=12) | scale(1.0,0.55,0.60) | rot(0,0,-20) | move(-0.156,-0.058,0.996))
+  | mat(color=(0.20,0.45,0.85), roughness=0.35)
 
-# ---------- mouth + blush
-mouth = sphere(0.020, segs=20, rings=12) | scale(1.25,0.30,0.72) | move(0,-0.193,0.712)
-  | mat(color=(0.58,0.20,0.24), roughness=0.40)
-blush = join(
-  sphere(0.026, segs=20, rings=12) | scale(1.05,0.12,0.55) | move(0.125,-0.163,0.735),
-  sphere(0.026, segs=20, rings=12) | scale(1.05,0.12,0.55) | move(-0.125,-0.163,0.735))
-  | mat(color=(0.98,0.68,0.68), roughness=0.70)
-
-# ---------- whale print on skirt
-whale_print = join(
-  sphere(0.050, segs=24, rings=16) | scale(1.35,0.15,0.75) | move(0,-0.208,0.390),
-  sphere(0.024, segs=16, rings=10) | scale(1.0,0.15,0.9) | move(0.078,-0.204,0.396),
-  sphere(0.012, segs=12, rings=8) | move(0.040,-0.204,0.412))
-  | mat(color=(0.17,0.36,0.72), roughness=0.55)
-
-# ---------- boots (white)
-boots = join(
-  tube([(0.078,0,0.145),(0.078,0,0.050)], [0.048,0.046], segs=24),
-  tube([(0.078,0,0.050),(0.078,-0.085,0.040)], [0.045,0.036], segs=24),
-  tube([(-0.078,0,0.145),(-0.078,0,0.050)], [0.048,0.046], segs=24),
-  tube([(-0.078,0,0.050),(-0.078,-0.085,0.040)], [0.045,0.036], segs=24))
-  | mat(color=(0.93,0.94,0.95), roughness=0.45)
-
-# ---------- whale tail behind
-tail = join(
-  tube([(0.060,0.100,0.340),(0.160,0.160,0.300),(0.270,0.200,0.290),(0.350,0.220,0.330)], [0.055,0.050,0.035,0.018], segs=24),
-  sphere(0.070, segs=24, rings=16) | scale(1.5,0.25,0.55) | rot(0,-35,0) | move(0.420,0.220,0.380),
-  sphere(0.060, segs=24, rings=16) | scale(1.4,0.25,0.50) | rot(0,35,0) | move(0.410,0.220,0.300))
-  | mat(color=(0.17,0.36,0.72), roughness=0.50)
-
-# ---------- fan (round, held in her right hand)
-_fan_handle = tube([(-0.305,-0.070,0.555),(-0.345,-0.095,0.640)], [0.012,0.011], segs=16)
-_fan_rim = torus(0.108, 0.007, axis=y) | move(-0.365,-0.100,0.700)
-fan_wood = join(_fan_handle, _fan_rim) | mat(color=(0.42,0.28,0.16), roughness=0.60)
-fan_paper = cyl(0.100, 0.008, axis=y, at=(-0.365,-0.100,0.700)) | mat(color=(0.96,0.93,0.84), roughness=0.70)
-fan_whale = join(
-  sphere(0.045, segs=20, rings=12) | scale(1.5,0.18,0.85) | move(-0.365,-0.112,0.700),
-  sphere(0.022, segs=16, rings=10) | scale(1.0,0.18,0.9) | move(-0.295,-0.112,0.708))
-  | mat(color=(0.17,0.36,0.72), roughness=0.50)
-
-# ---------- white hair ribbon at the ponytail base
+# white ribbon at the ponytail base: band + bow loops + two flowing tails
+_rib1 = sheet(rows=[[(0.075+0.36*u, 0.095+0.055*u+0.020*w, 1.015+0.075*sin(2.6*u)-0.02*u*u) for w in (-1,0,1)] for u in [i/8 for i in range(9)]], t=0.003)
+_rib2 = sheet(rows=[[(0.070+0.34*u, 0.105+0.050*u+0.018*w, 0.985+0.045*sin(3.0*u)-0.06*u) for w in (-1,0,1)] for u in [i/8 for i in range(9)]], t=0.003)
 ribbon = join(
-  torus(0.060, 0.013, segs=32) | rot(55,0,25) | move(0.055,0.085,1.015),
-  sphere(0.030, segs=20, rings=12) | scale(1.4,0.5,0.8) | move(0.108,0.090,1.020),
-  box(0.030, 0.008, 0.180) | rot(12,22,8) | move(0.152,0.100,0.930),
-  box(0.024, 0.008, 0.150) | rot(4,8,18) | move(0.092,0.115,0.925))
+  torus(0.062, 0.012, segs=32) | rot(55,0,25) | move(0.060,0.085,1.020),
+  sphere(0.035, segs=20, rings=14) | scale(1.3,0.45,0.85) | rot(0,0,20) | move(0.115,0.092,1.030),
+  sphere(0.030, segs=20, rings=14) | scale(1.2,0.45,0.80) | rot(0,0,-15) | move(0.025,0.070,1.050),
+  _rib1, _rib2)
   | mat(color=(0.97,0.97,0.98), roughness=0.60)
 
-# ---------- scene
-ground(color=(0.93,0.94,0.96), roughness=0.95)
-world(top=(0.86,0.90,0.97), horizon=(0.98,0.98,0.99), strength=0.9)
-sun(dir=(0.4,0.7,-1), strength=2.6)
-camera((0.30,-2.55,0.86), (0,0,0.60), fov=32)
-render(size=(900,1100), spp=48)
+# ---------- eyes (big sapphire-blue anime eyes)
+eyew = join(
+  sphere(0.055, segs=28, rings=20) | scale(0.82,0.32,1.10) | move(0.078,-0.192,0.775),
+  sphere(0.055, segs=28, rings=20) | scale(0.82,0.32,1.10) | move(-0.078,-0.192,0.775))
+  | mat(color=(0.98,0.98,1.00), roughness=0.25)
+iris = join(
+  sphere(0.046, segs=28, rings=20) | scale(0.82,0.28,1.02) | move(0.078,-0.203,0.775),
+  sphere(0.046, segs=28, rings=20) | scale(0.82,0.28,1.02) | move(-0.078,-0.203,0.775))
+  | mat(color=(0.10,0.32,0.80), roughness=0.12)
+iris_light = join(
+  sphere(0.030, segs=20, rings=14) | scale(0.75,0.22,0.55) | move(0.078,-0.207,0.757),
+  sphere(0.030, segs=20, rings=14) | scale(0.75,0.22,0.55) | move(-0.078,-0.207,0.757))
+  | mat(color=(0.35,0.62,0.95), roughness=0.12)
+pupil = join(
+  sphere(0.022, segs=20, rings=14) | scale(0.75,0.28,0.95) | move(0.078,-0.209,0.778),
+  sphere(0.022, segs=20, rings=14) | scale(0.75,0.28,0.95) | move(-0.078,-0.209,0.778))
+  | mat(color=(0.03,0.05,0.12), roughness=0.15)
+spark = join(
+  sphere(0.013, segs=16, rings=12) | move(0.062,-0.217,0.798),
+  sphere(0.013, segs=16, rings=12) | move(-0.094,-0.217,0.798),
+  sphere(0.007, segs=12, rings=8) | move(0.094,-0.216,0.762),
+  sphere(0.007, segs=12, rings=8) | move(-0.062,-0.216,0.762),
+  extrude2d(star4(0.016), 0.003) | rot(90,0,0) | move(0.062,-0.220,0.798),
+  extrude2d(star4(0.016), 0.003) | rot(90,0,0) | move(-0.094,-0.220,0.798),
+  sphere(0.005, segs=12, rings=8) | move(-0.020,-0.214,0.402))
+  | mat(color=(1.0,1.0,1.0), roughness=0.10, emission=0.6)
+lash = join(
+  tube([(0.033,-0.193,0.820),(0.078,-0.196,0.838),(0.123,-0.192,0.822)], [0.005,0.008,0.005], segs=14),
+  tube([(0.120,-0.190,0.824),(0.142,-0.182,0.836)], [0.004,0.001], segs=12),
+  tube([(-0.033,-0.193,0.820),(-0.078,-0.196,0.838),(-0.123,-0.192,0.822)], [0.005,0.008,0.005], segs=14),
+  tube([(-0.120,-0.190,0.824),(-0.142,-0.182,0.836)], [0.004,0.001], segs=12))
+  | mat(color=(0.09,0.10,0.18), roughness=0.5)
+
+# ---------- mouth (open smile) + tongue + blush
+mouth = sphere(0.026, segs=20, rings=14) | scale(1.15,0.30,0.85) | move(0,-0.192,0.710)
+  | mat(color=(0.60,0.18,0.22), roughness=0.40)
+tongue = sphere(0.016, segs=16, rings=12) | scale(1.0,0.25,0.55) | move(0,-0.197,0.700)
+  | mat(color=(0.90,0.45,0.48), roughness=0.45)
+blush = join(
+  sphere(0.026, segs=20, rings=12) | scale(1.15,0.10,0.55) | move(0.128,-0.160,0.732),
+  sphere(0.026, segs=20, rings=12) | scale(1.15,0.10,0.55) | move(-0.128,-0.160,0.732))
+  | mat(color=(0.99,0.72,0.72), roughness=0.70)
+
+# ---------- blue whale logo on skirt front
+whale_logo = join(
+  sphere(0.048, segs=24, rings=16) | scale(1.35,0.14,0.78) | move(0,-0.209,0.395),
+  sphere(0.018, segs=16, rings=10) | scale(1.0,0.14,1.0) | move(0.068,-0.207,0.408),
+  sphere(0.018, segs=16, rings=10) | scale(1.1,0.14,0.50) | rot(0,0,-30) | move(0.082,-0.206,0.420),
+  sphere(0.018, segs=16, rings=10) | scale(1.1,0.14,0.50) | rot(0,0,30) | move(0.082,-0.206,0.397))
+  | mat(color=(0.16,0.36,0.72), roughness=0.55)
+
+# ---------- white ankle boots (walking pose: +x forward, -x back with toe down)
+boots = join(boot(0, 0.080, -0.030, 0.0), boot(16, -0.080, 0.045, 0.035))
+  | mat(color=(0.94,0.95,0.96), roughness=0.45)
+
+# ---------- blue gradient whale tail curling up behind
+tail_base = tube([(0.055,0.105,0.345),(0.150,0.165,0.315),(0.255,0.205,0.320),(0.345,0.225,0.375)], [0.055,0.050,0.043,0.035], segs=24)
+  | mat(color=(0.14,0.34,0.74), roughness=0.45)
+tail_tip = join(
+  tube([(0.330,0.223,0.365),(0.405,0.230,0.465),(0.425,0.228,0.560)], [0.037,0.026,0.014], segs=24),
+  sphere(0.055, segs=24, rings=16) | scale(1.5,0.28,0.50) | rot(0,-35,0) | move(0.475,0.228,0.615),
+  sphere(0.055, segs=24, rings=16) | scale(1.5,0.28,0.50) | rot(0,35,0) | move(0.385,0.228,0.615))
+  | mat(color=(0.36,0.64,0.94), roughness=0.40)
+
+# ---------- white round fan with blue whale (right hand)
+_fan_handle = tube([(-0.302,-0.068,0.552),(-0.345,-0.098,0.645)], [0.011,0.010], segs=16)
+_fan_rim = torus(0.108, 0.0065, axis=y) | move(-0.365,-0.102,0.705)
+fan_wood = join(_fan_handle, _fan_rim) | mat(color=(0.42,0.28,0.16), roughness=0.60)
+fan_paper = cyl(0.100, 0.008, axis=y, at=(-0.365,-0.102,0.705)) | mat(color=(0.97,0.96,0.92), roughness=0.70)
+fan_whale = join(
+  sphere(0.044, segs=20, rings=14) | scale(1.5,0.16,0.85) | move(-0.365,-0.112,0.705),
+  sphere(0.022, segs=16, rings=10) | scale(1.0,0.16,0.85) | move(-0.295,-0.112,0.712))
+  | mat(color=(0.16,0.36,0.72), roughness=0.50)
+fan_tassel = join(
+  tube([(-0.300,-0.072,0.548),(-0.294,-0.078,0.505)], [0.004,0.004], segs=10),
+  cone(0.012, 0.004, 0.050, segs=16) | move(-0.294,-0.078,0.478))
+  | mat(color=(0.20,0.45,0.85), roughness=0.45)
+
+# ---------- waist charms: calligraphy brush + tiny whale pendant (cords in gold part)
+brush = join(
+  tube([(0.115,-0.134,0.470),(0.115,-0.138,0.405)], [0.008,0.007], segs=16),
+  cone(0.009, 0.0015, 0.045, segs=16) | move(0.115,-0.138,0.385))
+  | mat(color=(0.45,0.20,0.16), roughness=0.5)
+pendant = join(
+  sphere(0.020, segs=16, rings=12) | scale(1.5,0.35,0.85) | move(-0.105,-0.135,0.460),
+  sphere(0.010, segs=12, rings=8) | scale(1.0,0.35,0.80) | move(-0.138,-0.135,0.466))
+  | mat(color=(0.20,0.45,0.85), roughness=0.45)
+
+# ---------- gold: star hair clip, sparkle accents, charm cords
+gold = join(
+  extrude2d(star5(0.024), 0.008) | rot(90,0,0) | move(0.105,-0.176,0.878),
+  extrude2d(star4(0.016), 0.003) | rot(90,0,0) | move(-0.40,-0.05,0.98),
+  extrude2d(star4(0.013), 0.003) | rot(90,0,0) | move(-0.33,-0.05,1.10),
+  extrude2d(star4(0.014), 0.003) | rot(90,0,0) | move(0.43,-0.05,1.06),
+  extrude2d(star4(0.011), 0.003) | rot(90,0,0) | move(0.50,-0.05,0.86),
+  extrude2d(star4(0.013), 0.003) | rot(90,0,0) | move(0.46,-0.05,0.56),
+  extrude2d(star4(0.011), 0.003) | rot(90,0,0) | move(-0.42,-0.05,0.42),
+  extrude2d(star4(0.012), 0.003) | rot(90,0,0) | move(0.10,-0.05,1.22),
+  extrude2d(star4(0.010), 0.003) | rot(90,0,0) | move(-0.14,-0.05,0.16),
+  tube([(0.100,-0.128,0.525),(0.115,-0.134,0.475)], [0.004,0.004], segs=10),
+  tube([(-0.095,-0.128,0.525),(-0.105,-0.133,0.478)], [0.004,0.004], segs=10))
+  | mat(color=(1.0,0.82,0.35), metallic=0.9, roughness=0.22, emission=0.5)
+
+# ---------- scene: soft white studio, no backdrop, vertical 3:4
+world(top=(0.92,0.95,1.0), horizon=(1.0,1.0,1.0), strength=0.95)
+sun(dir=(0.35,0.75,-1), strength=2.3)
+camera((0.22,-2.95,0.82), (0,0,0.62), fov=30)
+render(size=(900,1200), spp=48, transparent=true)
