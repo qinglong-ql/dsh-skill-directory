@@ -2,7 +2,7 @@ name: bob-chibi
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/bob-chibi.yml']
+    paths: ['.github/workflows/bob-chibi.yml', 'chibi.pipe']
 permissions:
   contents: write
 jobs:
