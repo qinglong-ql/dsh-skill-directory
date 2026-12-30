@@ -1,5 +1,5 @@
 
-real	0m13.094s
-user	0m50.343s
-sys	0m0.154s
+real	0m11.972s
+user	0m45.924s
+sys	0m0.140s
 render_exit=0
