@@ -25,9 +25,9 @@ jobs:
       - name: "Render + export"
         run: |
           set +e
-          ( time ./bob eval -q --render out/chibi.png --scene --out out/chibi.glb chibi.pipe ) > out/chibi-render.log 2>&1
-          echo "render_exit=$?" >> out/chibi-render.log
-          tail -40 out/chibi-render.log
+          ( time ./bob eval -q --render out/chibi.png --scene --out out/chibi.glb chibi.pipe ) > out/chibi-render.txt 2>&1
+          echo "render_exit=$?" >> out/chibi-render.txt
+          tail -40 out/chibi-render.txt
       - name: "Commit outputs back"
         run: |
           git config user.name "bob-bot"
