@@ -113,9 +113,9 @@ tail = join(
   | mat(color=(0.17,0.36,0.72), roughness=0.50)
 
 # ---------- fan (round, held in her right hand)
-fan_handle = tube([(-0.305,-0.070,0.555),(-0.345,-0.095,0.640)], [0.012,0.011], segs=16)
-fan_rim = torus(0.108, 0.007, axis=y) | move(-0.365,-0.100,0.700)
-fan_wood = join(fan_handle, fan_rim) | mat(color=(0.42,0.28,0.16), roughness=0.60)
+_fan_handle = tube([(-0.305,-0.070,0.555),(-0.345,-0.095,0.640)], [0.012,0.011], segs=16)
+_fan_rim = torus(0.108, 0.007, axis=y) | move(-0.365,-0.100,0.700)
+fan_wood = join(_fan_handle, _fan_rim) | mat(color=(0.42,0.28,0.16), roughness=0.60)
 fan_paper = cyl(0.100, 0.008, axis=y, at=(-0.365,-0.100,0.700)) | mat(color=(0.96,0.93,0.84), roughness=0.70)
 fan_whale = join(
   sphere(0.045, segs=20, rings=12) | scale(1.5,0.18,0.85) | move(-0.365,-0.112,0.700),
