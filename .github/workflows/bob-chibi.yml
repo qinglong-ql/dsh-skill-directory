@@ -1,0 +1,37 @@
+name: bob-chibi
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bob-chibi.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Install bob (official release binary)"
+        run: |
+          curl -sL -o bob https://github.com/Bndrwe/bob/releases/download/v1.1.1/bob-linux-x86_64
+          chmod +x bob
+      - name: "Eval checks"
+        run: |
+          mkdir -p out
+          set +e
+          ./bob eval --json chibi.pipe > out/chibi-check.json 2>&1
+          echo "eval_exit=$?" >> out/chibi-check.json
+          tail -5 out/chibi-check.json
+      - name: "Render + export"
+        run: |
+          set +e
+          ( time ./bob eval -q --render out/chibi.png --scene --out out/chibi.glb chibi.pipe ) > out/chibi-render.log 2>&1
+          echo "render_exit=$?" >> out/chibi-render.log
+          tail -40 out/chibi-render.log
+      - name: "Commit outputs back"
+        run: |
+          git config user.name "bob-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A out
+          git commit -m "chibi render" || echo nothing-to-commit
+          git push
